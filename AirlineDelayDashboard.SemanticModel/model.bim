@@ -1,0 +1,790 @@
+{
+  "name": "AirlineDelayDashboard",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "tables": [
+      {
+        "name": "Dim_Date",
+        "columns": [
+          {
+            "name": "DATE",
+            "dataType": "dateTime",
+            "sourceColumn": "DATE",
+            "summarizeBy": "none",
+            "formatString": "yyyy-mm-dd",
+            "isKey": true
+          },
+          {
+            "name": "YEAR",
+            "dataType": "int64",
+            "sourceColumn": "YEAR",
+            "summarizeBy": "none",
+            "formatString": "0"
+          },
+          {
+            "name": "QUARTER",
+            "dataType": "string",
+            "sourceColumn": "QUARTER",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "QUARTER_NUM",
+            "dataType": "int64",
+            "sourceColumn": "QUARTER_NUM",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "MONTH_NUM",
+            "dataType": "int64",
+            "sourceColumn": "MONTH_NUM",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "MONTH_NAME",
+            "dataType": "string",
+            "sourceColumn": "MONTH_NAME",
+            "summarizeBy": "none",
+            "sortByColumn": "MONTH_NUM"
+          },
+          {
+            "name": "MONTH_SHORT",
+            "dataType": "string",
+            "sourceColumn": "MONTH_SHORT",
+            "summarizeBy": "none",
+            "sortByColumn": "MONTH_NUM"
+          },
+          {
+            "name": "DAY_OF_MONTH",
+            "dataType": "int64",
+            "sourceColumn": "DAY_OF_MONTH",
+            "summarizeBy": "none",
+            "formatString": "0"
+          },
+          {
+            "name": "DAY_OF_WEEK",
+            "dataType": "int64",
+            "sourceColumn": "DAY_OF_WEEK",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "DAY_NAME",
+            "dataType": "string",
+            "sourceColumn": "DAY_NAME",
+            "summarizeBy": "none",
+            "sortByColumn": "DAY_OF_WEEK"
+          },
+          {
+            "name": "DAY_SHORT",
+            "dataType": "string",
+            "sourceColumn": "DAY_SHORT",
+            "summarizeBy": "none",
+            "sortByColumn": "DAY_OF_WEEK"
+          },
+          {
+            "name": "IS_WEEKEND",
+            "dataType": "string",
+            "sourceColumn": "IS_WEEKEND",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "WEEK_OF_YEAR",
+            "dataType": "int64",
+            "sourceColumn": "WEEK_OF_YEAR",
+            "summarizeBy": "none",
+            "formatString": "0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Date",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\airline-delay-powerbi-dashboard\\data\\Dim_Date.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{\"DATE\", type date}, {\"YEAR\", Int64.Type}, {\"QUARTER\", type text}, {\"QUARTER_NUM\", Int64.Type}, {\"MONTH_NUM\", Int64.Type}, {\"MONTH_NAME\", type text}, {\"MONTH_SHORT\", type text}, {\"DAY_OF_MONTH\", Int64.Type}, {\"DAY_OF_WEEK\", Int64.Type}, {\"DAY_NAME\", type text}, {\"DAY_SHORT\", type text}, {\"IS_WEEKEND\", type text}, {\"WEEK_OF_YEAR\", Int64.Type}}, \"en-US\")",
+                "in",
+                "    ChangedTypes"
+              ]
+            }
+          }
+        ],
+        "dataCategory": "Time"
+      },
+      {
+        "name": "Dim_Airline",
+        "columns": [
+          {
+            "name": "AIRLINE",
+            "dataType": "string",
+            "sourceColumn": "AIRLINE",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "AIRLINE_NAME",
+            "dataType": "string",
+            "sourceColumn": "AIRLINE_NAME",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Airline",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\airline-delay-powerbi-dashboard\\data\\Dim_Airline.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{\"AIRLINE\", type text}, {\"AIRLINE_NAME\", type text}}, \"en-US\")",
+                "in",
+                "    ChangedTypes"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Dim_Airport",
+        "columns": [
+          {
+            "name": "AIRPORT_CODE",
+            "dataType": "string",
+            "sourceColumn": "AIRPORT_CODE",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "CITY",
+            "dataType": "string",
+            "sourceColumn": "CITY",
+            "summarizeBy": "none",
+            "dataCategory": "City"
+          },
+          {
+            "name": "AIRPORT_LABEL",
+            "dataType": "string",
+            "sourceColumn": "AIRPORT_LABEL",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Airport",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\airline-delay-powerbi-dashboard\\data\\Dim_Airport.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{\"AIRPORT_CODE\", type text}, {\"CITY\", type text}, {\"AIRPORT_LABEL\", type text}}, \"en-US\")",
+                "in",
+                "    ChangedTypes"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Fact_Flights",
+        "columns": [
+          {
+            "name": "FLIGHT_ID",
+            "dataType": "int64",
+            "sourceColumn": "FLIGHT_ID",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "FL_DATE",
+            "dataType": "dateTime",
+            "sourceColumn": "FL_DATE",
+            "summarizeBy": "none",
+            "formatString": "yyyy-mm-dd"
+          },
+          {
+            "name": "YEAR",
+            "dataType": "int64",
+            "sourceColumn": "YEAR",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "MONTH",
+            "dataType": "int64",
+            "sourceColumn": "MONTH",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DAY",
+            "dataType": "int64",
+            "sourceColumn": "DAY",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DAY_OF_WEEK",
+            "dataType": "int64",
+            "sourceColumn": "DAY_OF_WEEK",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DAY_NAME",
+            "dataType": "string",
+            "sourceColumn": "DAY_NAME",
+            "summarizeBy": "none",
+            "sortByColumn": "DAY_OF_WEEK"
+          },
+          {
+            "name": "AIRLINE",
+            "dataType": "string",
+            "sourceColumn": "AIRLINE",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "AIRLINE_NAME",
+            "dataType": "string",
+            "sourceColumn": "AIRLINE_NAME",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "FLIGHT_NUMBER",
+            "dataType": "int64",
+            "sourceColumn": "FLIGHT_NUMBER",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ORIGIN_AIRPORT",
+            "dataType": "string",
+            "sourceColumn": "ORIGIN_AIRPORT",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ORIGIN_CITY",
+            "dataType": "string",
+            "sourceColumn": "ORIGIN_CITY",
+            "summarizeBy": "none",
+            "dataCategory": "City"
+          },
+          {
+            "name": "DESTINATION_AIRPORT",
+            "dataType": "string",
+            "sourceColumn": "DESTINATION_AIRPORT",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DESTINATION_CITY",
+            "dataType": "string",
+            "sourceColumn": "DESTINATION_CITY",
+            "summarizeBy": "none",
+            "dataCategory": "City"
+          },
+          {
+            "name": "ROUTE",
+            "dataType": "string",
+            "sourceColumn": "ROUTE",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ROUTE_CITY",
+            "dataType": "string",
+            "sourceColumn": "ROUTE_CITY",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SCHEDULED_DEPARTURE_MIN",
+            "dataType": "int64",
+            "sourceColumn": "SCHEDULED_DEPARTURE_MIN",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SCHEDULED_DEPARTURE_HOUR",
+            "dataType": "int64",
+            "sourceColumn": "SCHEDULED_DEPARTURE_HOUR",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SCHEDULED_DEPARTURE_PERIOD",
+            "dataType": "string",
+            "sourceColumn": "SCHEDULED_DEPARTURE_PERIOD",
+            "summarizeBy": "none",
+            "sortByColumn": "DEPARTURE_PERIOD_ORDER"
+          },
+          {
+            "name": "DEPARTURE_PERIOD_ORDER",
+            "dataType": "int64",
+            "sourceColumn": "DEPARTURE_PERIOD_ORDER",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "DEPARTURE_TIME_MIN",
+            "dataType": "int64",
+            "sourceColumn": "DEPARTURE_TIME_MIN",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DEPARTURE_DELAY",
+            "dataType": "int64",
+            "sourceColumn": "DEPARTURE_DELAY",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "TAXI_OUT",
+            "dataType": "int64",
+            "sourceColumn": "TAXI_OUT",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "SCHEDULED_TIME",
+            "dataType": "int64",
+            "sourceColumn": "SCHEDULED_TIME",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "ELAPSED_TIME",
+            "dataType": "int64",
+            "sourceColumn": "ELAPSED_TIME",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "AIR_TIME",
+            "dataType": "int64",
+            "sourceColumn": "AIR_TIME",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "DISTANCE",
+            "dataType": "int64",
+            "sourceColumn": "DISTANCE",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "TAXI_IN",
+            "dataType": "int64",
+            "sourceColumn": "TAXI_IN",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "SCHEDULED_ARRIVAL_MIN",
+            "dataType": "int64",
+            "sourceColumn": "SCHEDULED_ARRIVAL_MIN",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ARRIVAL_TIME_MIN",
+            "dataType": "int64",
+            "sourceColumn": "ARRIVAL_TIME_MIN",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ARRIVAL_DELAY",
+            "dataType": "int64",
+            "sourceColumn": "ARRIVAL_DELAY",
+            "summarizeBy": "average"
+          },
+          {
+            "name": "DIVERTED",
+            "dataType": "int64",
+            "sourceColumn": "DIVERTED",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CANCELLED",
+            "dataType": "int64",
+            "sourceColumn": "CANCELLED",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CANCELLATION_REASON",
+            "dataType": "string",
+            "sourceColumn": "CANCELLATION_REASON",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "CANCELLATION_REASON_DESC",
+            "dataType": "string",
+            "sourceColumn": "CANCELLATION_REASON_DESC",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "AIRLINE_DELAY",
+            "dataType": "int64",
+            "sourceColumn": "AIRLINE_DELAY",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "WEATHER_DELAY",
+            "dataType": "int64",
+            "sourceColumn": "WEATHER_DELAY",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "AIR_SYSTEM_DELAY",
+            "dataType": "int64",
+            "sourceColumn": "AIR_SYSTEM_DELAY",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "SECURITY_DELAY",
+            "dataType": "int64",
+            "sourceColumn": "SECURITY_DELAY",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "LATE_AIRCRAFT_DELAY",
+            "dataType": "int64",
+            "sourceColumn": "LATE_AIRCRAFT_DELAY",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "TOTAL_ATTRIBUTED_DELAY",
+            "dataType": "int64",
+            "sourceColumn": "TOTAL_ATTRIBUTED_DELAY",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "FLIGHT_STATUS",
+            "dataType": "string",
+            "sourceColumn": "FLIGHT_STATUS",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "FLIGHT_DELAYED",
+            "dataType": "string",
+            "sourceColumn": "FLIGHT_DELAYED",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DELAY_SEVERITY",
+            "dataType": "string",
+            "sourceColumn": "DELAY_SEVERITY",
+            "summarizeBy": "none",
+            "sortByColumn": "DELAY_SEVERITY_ORDER"
+          },
+          {
+            "name": "DELAY_SEVERITY_ORDER",
+            "dataType": "int64",
+            "sourceColumn": "DELAY_SEVERITY_ORDER",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "DATA_QUALITY_NOTE",
+            "dataType": "string",
+            "sourceColumn": "DATA_QUALITY_NOTE",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Fact_Flights",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\airline-delay-powerbi-dashboard\\data\\Fact_Flights.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{\"FLIGHT_ID\", Int64.Type}, {\"FL_DATE\", type date}, {\"YEAR\", Int64.Type}, {\"MONTH\", Int64.Type}, {\"DAY\", Int64.Type}, {\"DAY_OF_WEEK\", Int64.Type}, {\"DAY_NAME\", type text}, {\"AIRLINE\", type text}, {\"AIRLINE_NAME\", type text}, {\"FLIGHT_NUMBER\", Int64.Type}, {\"ORIGIN_AIRPORT\", type text}, {\"ORIGIN_CITY\", type text}, {\"DESTINATION_AIRPORT\", type text}, {\"DESTINATION_CITY\", type text}, {\"ROUTE\", type text}, {\"ROUTE_CITY\", type text}, {\"SCHEDULED_DEPARTURE_MIN\", Int64.Type}, {\"SCHEDULED_DEPARTURE_HOUR\", Int64.Type}, {\"SCHEDULED_DEPARTURE_PERIOD\", type text}, {\"DEPARTURE_PERIOD_ORDER\", Int64.Type}, {\"DEPARTURE_TIME_MIN\", Int64.Type}, {\"DEPARTURE_DELAY\", Int64.Type}, {\"TAXI_OUT\", Int64.Type}, {\"SCHEDULED_TIME\", Int64.Type}, {\"ELAPSED_TIME\", Int64.Type}, {\"AIR_TIME\", Int64.Type}, {\"DISTANCE\", Int64.Type}, {\"TAXI_IN\", Int64.Type}, {\"SCHEDULED_ARRIVAL_MIN\", Int64.Type}, {\"ARRIVAL_TIME_MIN\", Int64.Type}, {\"ARRIVAL_DELAY\", Int64.Type}, {\"DIVERTED\", Int64.Type}, {\"CANCELLED\", Int64.Type}, {\"CANCELLATION_REASON\", type text}, {\"CANCELLATION_REASON_DESC\", type text}, {\"AIRLINE_DELAY\", Int64.Type}, {\"WEATHER_DELAY\", Int64.Type}, {\"AIR_SYSTEM_DELAY\", Int64.Type}, {\"SECURITY_DELAY\", Int64.Type}, {\"LATE_AIRCRAFT_DELAY\", Int64.Type}, {\"TOTAL_ATTRIBUTED_DELAY\", Int64.Type}, {\"FLIGHT_STATUS\", type text}, {\"FLIGHT_DELAYED\", type text}, {\"DELAY_SEVERITY\", type text}, {\"DELAY_SEVERITY_ORDER\", Int64.Type}, {\"DATA_QUALITY_NOTE\", type text}}, \"en-US\")",
+                "in",
+                "    ChangedTypes"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Flights",
+            "expression": "COUNTROWS(Fact_Flights)",
+            "formatString": "#,0",
+            "displayFolder": "1. Volume & Status"
+          },
+          {
+            "name": "Completed Flights",
+            "expression": "CALCULATE(COUNTROWS(Fact_Flights), Fact_Flights[CANCELLED] = 0, Fact_Flights[DIVERTED] = 0)",
+            "formatString": "#,0",
+            "displayFolder": "1. Volume & Status"
+          },
+          {
+            "name": "On-Time Flights",
+            "expression": "CALCULATE(COUNTROWS(Fact_Flights), Fact_Flights[FLIGHT_STATUS] = \"On Time\")",
+            "formatString": "#,0",
+            "displayFolder": "1. Volume & Status"
+          },
+          {
+            "name": "Delayed Flights",
+            "expression": "CALCULATE(COUNTROWS(Fact_Flights), Fact_Flights[FLIGHT_STATUS] = \"Delayed\")",
+            "formatString": "#,0",
+            "displayFolder": "1. Volume & Status"
+          },
+          {
+            "name": "Cancelled Flights",
+            "expression": "CALCULATE(COUNTROWS(Fact_Flights), Fact_Flights[CANCELLED] = 1)",
+            "formatString": "#,0",
+            "displayFolder": "1. Volume & Status"
+          },
+          {
+            "name": "Diverted Flights",
+            "expression": "CALCULATE(COUNTROWS(Fact_Flights), Fact_Flights[DIVERTED] = 1)",
+            "formatString": "#,0",
+            "displayFolder": "1. Volume & Status"
+          },
+          {
+            "name": "Disrupted Flights",
+            "expression": "[Delayed Flights] + [Cancelled Flights] + [Diverted Flights]",
+            "formatString": "#,0",
+            "displayFolder": "1. Volume & Status"
+          },
+          {
+            "name": "Delay Rate",
+            "expression": "DIVIDE([Delayed Flights], [Completed Flights])",
+            "formatString": "0.0%",
+            "displayFolder": "2. Rates"
+          },
+          {
+            "name": "On-Time Rate",
+            "expression": "DIVIDE([On-Time Flights], [Completed Flights])",
+            "formatString": "0.0%",
+            "displayFolder": "2. Rates"
+          },
+          {
+            "name": "Cancellation Rate",
+            "expression": "DIVIDE([Cancelled Flights], [Total Flights])",
+            "formatString": "0.00%",
+            "displayFolder": "2. Rates"
+          },
+          {
+            "name": "Diversion Rate",
+            "expression": "DIVIDE([Diverted Flights], [Total Flights])",
+            "formatString": "0.00%",
+            "displayFolder": "2. Rates"
+          },
+          {
+            "name": "Avg Arrival Delay (min)",
+            "expression": "AVERAGE(Fact_Flights[ARRIVAL_DELAY])",
+            "formatString": "0.0",
+            "displayFolder": "3. Delays & Operations"
+          },
+          {
+            "name": "Avg Departure Delay (min)",
+            "expression": "AVERAGE(Fact_Flights[DEPARTURE_DELAY])",
+            "formatString": "0.0",
+            "displayFolder": "3. Delays & Operations"
+          },
+          {
+            "name": "Avg Delay When Delayed (min)",
+            "expression": "CALCULATE(AVERAGE(Fact_Flights[ARRIVAL_DELAY]), Fact_Flights[FLIGHT_STATUS] = \"Delayed\")",
+            "formatString": "0.0",
+            "displayFolder": "3. Delays & Operations"
+          },
+          {
+            "name": "Total Delay Minutes",
+            "expression": "CALCULATE(SUM(Fact_Flights[ARRIVAL_DELAY]), Fact_Flights[FLIGHT_STATUS] = \"Delayed\")",
+            "formatString": "#,0",
+            "displayFolder": "3. Delays & Operations"
+          },
+          {
+            "name": "Avg Taxi-Out (min)",
+            "expression": "AVERAGE(Fact_Flights[TAXI_OUT])",
+            "formatString": "0.0",
+            "displayFolder": "3. Delays & Operations"
+          },
+          {
+            "name": "Avg Taxi-In (min)",
+            "expression": "AVERAGE(Fact_Flights[TAXI_IN])",
+            "formatString": "0.0",
+            "displayFolder": "3. Delays & Operations"
+          },
+          {
+            "name": "Avg Distance (mi)",
+            "expression": "AVERAGE(Fact_Flights[DISTANCE])",
+            "formatString": "#,0",
+            "displayFolder": "3. Delays & Operations"
+          },
+          {
+            "name": "Dest Flights",
+            "expression": "CALCULATE([Total Flights], USERELATIONSHIP(Fact_Flights[DESTINATION_AIRPORT], Dim_Airport[AIRPORT_CODE]))",
+            "formatString": "#,0",
+            "displayFolder": "4. Destination Metrics"
+          },
+          {
+            "name": "Dest Delay Rate",
+            "expression": "CALCULATE([Delay Rate], USERELATIONSHIP(Fact_Flights[DESTINATION_AIRPORT], Dim_Airport[AIRPORT_CODE]))",
+            "formatString": "0.0%",
+            "displayFolder": "4. Destination Metrics"
+          },
+          {
+            "name": "Dest Avg Arrival Delay",
+            "expression": "CALCULATE([Avg Arrival Delay (min)], USERELATIONSHIP(Fact_Flights[DESTINATION_AIRPORT], Dim_Airport[AIRPORT_CODE]))",
+            "formatString": "0.0",
+            "displayFolder": "4. Destination Metrics"
+          }
+        ]
+      },
+      {
+        "name": "Fact_Delay_Reasons",
+        "columns": [
+          {
+            "name": "DELAY_REASON_ID",
+            "dataType": "int64",
+            "sourceColumn": "DELAY_REASON_ID",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "FLIGHT_ID",
+            "dataType": "int64",
+            "sourceColumn": "FLIGHT_ID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "FL_DATE",
+            "dataType": "dateTime",
+            "sourceColumn": "FL_DATE",
+            "summarizeBy": "none",
+            "formatString": "yyyy-mm-dd"
+          },
+          {
+            "name": "AIRLINE",
+            "dataType": "string",
+            "sourceColumn": "AIRLINE",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ORIGIN_AIRPORT",
+            "dataType": "string",
+            "sourceColumn": "ORIGIN_AIRPORT",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DESTINATION_AIRPORT",
+            "dataType": "string",
+            "sourceColumn": "DESTINATION_AIRPORT",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DELAY_REASON_CODE",
+            "dataType": "string",
+            "sourceColumn": "DELAY_REASON_CODE",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DELAY_REASON",
+            "dataType": "string",
+            "sourceColumn": "DELAY_REASON",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DELAY_MINUTES",
+            "dataType": "int64",
+            "sourceColumn": "DELAY_MINUTES",
+            "summarizeBy": "sum"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Fact_Delay_Reasons",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\Admin\\.gemini\\antigravity\\scratch\\airline-delay-powerbi-dashboard\\data\\Fact_Delay_Reasons.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{\"DELAY_REASON_ID\", Int64.Type}, {\"FLIGHT_ID\", Int64.Type}, {\"FL_DATE\", type date}, {\"AIRLINE\", type text}, {\"ORIGIN_AIRPORT\", type text}, {\"DESTINATION_AIRPORT\", type text}, {\"DELAY_REASON_CODE\", type text}, {\"DELAY_REASON\", type text}, {\"DELAY_MINUTES\", Int64.Type}}, \"en-US\")",
+                "in",
+                "    ChangedTypes"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Cause Minutes",
+            "expression": "SUM(Fact_Delay_Reasons[DELAY_MINUTES])",
+            "formatString": "#,0",
+            "displayFolder": "Delay Reasons"
+          },
+          {
+            "name": "Delay Cause Share",
+            "expression": "DIVIDE([Total Cause Minutes], CALCULATE([Total Cause Minutes], ALL(Fact_Delay_Reasons[DELAY_REASON])))",
+            "formatString": "0.0%",
+            "displayFolder": "Delay Reasons"
+          },
+          {
+            "name": "Avg Cause Minutes",
+            "expression": "AVERAGE(Fact_Delay_Reasons[DELAY_MINUTES])",
+            "formatString": "0.0",
+            "displayFolder": "Delay Reasons"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "10b479be-9b77-49b0-a8df-ba458e555cb0",
+        "fromTable": "Fact_Flights",
+        "fromColumn": "FL_DATE",
+        "toTable": "Dim_Date",
+        "toColumn": "DATE",
+        "isActive": true
+      },
+      {
+        "name": "8ea6a636-f6e3-49a1-8765-956235fcbd4c",
+        "fromTable": "Fact_Flights",
+        "fromColumn": "AIRLINE",
+        "toTable": "Dim_Airline",
+        "toColumn": "AIRLINE",
+        "isActive": true
+      },
+      {
+        "name": "1c9df382-bb75-44ae-91ad-b9c3257b782b",
+        "fromTable": "Fact_Flights",
+        "fromColumn": "ORIGIN_AIRPORT",
+        "toTable": "Dim_Airport",
+        "toColumn": "AIRPORT_CODE",
+        "isActive": true
+      },
+      {
+        "name": "f6f65371-12fd-40aa-88d5-9dcf50ae901b",
+        "fromTable": "Fact_Flights",
+        "fromColumn": "DESTINATION_AIRPORT",
+        "toTable": "Dim_Airport",
+        "toColumn": "AIRPORT_CODE",
+        "isActive": false
+      },
+      {
+        "name": "975a5cc6-5654-4086-9521-09f4f11ebc2b",
+        "fromTable": "Fact_Delay_Reasons",
+        "fromColumn": "FLIGHT_ID",
+        "toTable": "Fact_Flights",
+        "toColumn": "FLIGHT_ID",
+        "isActive": true
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"Dim_Date\",\"Dim_Airline\",\"Dim_Airport\",\"Fact_Flights\",\"Fact_Delay_Reasons\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}

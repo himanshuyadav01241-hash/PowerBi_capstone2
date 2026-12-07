@@ -1,0 +1,105 @@
+{
+  "name": "AirlineAviationTheme",
+  "dataColors": [
+    "#1D6FD8",
+    "#0F2744",
+    "#E89B2D",
+    "#D64550",
+    "#1AAB70",
+    "#00A6C0",
+    "#7B5CE6",
+    "#5B6B82",
+    "#F2784B",
+    "#3B8EEA"
+  ],
+  "foreground": "#0F2744",
+  "foregroundNeutralSecondary": "#5B6B82",
+  "foregroundNeutralTertiary": "#8D99AE",
+  "background": "#FFFFFF",
+  "backgroundLight": "#F4F6F9",
+  "backgroundNeutral": "#E1E6EE",
+  "tableAccent": "#1D6FD8",
+  "good": "#1AAB70",
+  "neutral": "#E89B2D",
+  "bad": "#D64550",
+  "maximum": "#1D6FD8",
+  "center": "#E89B2D",
+  "minimum": "#D8E8FC",
+  "null": "#CBD5E1",
+  "hyperlink": "#1D6FD8",
+  "visitedHyperlink": "#0F2744",
+  "textClasses": {
+    "callout": {
+      "fontSize": 28,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F2744"
+    },
+    "title": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F2744"
+    },
+    "header": {
+      "fontSize": 11,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F2744"
+    },
+    "label": {
+      "fontSize": 9,
+      "fontFace": "Segoe UI",
+      "color": "#5B6B82"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#FFFFFF" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#E1E6EE" } },
+            "radius": 10,
+            "width": 1
+          }
+        ],
+        "title": [
+          {
+            "show": true,
+            "titleWrap": true,
+            "fontColor": { "solid": { "color": "#0F2744" } },
+            "fontSize": 11,
+            "fontFamily": "Segoe UI Semibold"
+          }
+        ],
+        "categoryAxis": [
+          {
+            "showAxisTitle": false,
+            "gridlineStyle": "dotted"
+          }
+        ],
+        "valueAxis": [
+          {
+            "showAxisTitle": true,
+            "gridlineStyle": "dotted"
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#F4F6F9" } },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}
